@@ -1,5 +1,7 @@
 # X AI 0.1.0
 
+- Renamed source files, contract symbols, extension namespaces and configuration keys to X AI / XAI.
+- Removed stale generated contract outputs; rebuild them from the renamed source.
 - Introduced X AI branding, assets and repository presentation.
 - Replaced upstream store links with local installation instructions.
 - Removed configured upstream fee recipients.
@@ -24,7 +26,7 @@
 - Settings are read on every open, so sizes and the remembered face always apply.
 - A position counts as opened when the chain confirms it, not when a node accepts the transaction.
 
-**Install:** download `xeet-1.11.0.zip`, unzip, then `chrome://extensions` → Developer mode → Load unpacked → the `xeet` folder.
+**Historical release:** see the main README for current X AI installation instructions.
 
 ## 1.8.0
 

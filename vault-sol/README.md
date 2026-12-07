@@ -1,4 +1,4 @@
-# The Xeet vault, on Solana
+# The X AI vault, on Solana
 
 Leverage on coins no exchange will list, with this vault as the counterparty
 to every position in it.

@@ -12,7 +12,7 @@
 
 (function (g) {
   "use strict";
-  const NS = "__xeet_bridge";
+  const NS = "__xai_bridge";
   const waiting = new Map();
   let seq = 0;
   const listeners = new Set();
@@ -37,7 +37,7 @@
 
   function call(op, args, timeout) {
     return new Promise((resolve, reject) => {
-      const id = "xeet" + (++seq) + ":" + Date.now();
+      const id = "xai" + (++seq) + ":" + Date.now();
       const timer = setTimeout(() => {
         waiting.delete(id);
         reject(new Error("the wallet did not answer"));
@@ -173,7 +173,7 @@
 
   const watchAsset = (opts) => call("watchAsset", Object.assign({ id: (state.evm || {}).id }, opts), 60000);
 
-  g.XEET_WALLET = {
+  g.XAI_WALLET = {
     state, restore, wallets, connect, forget, forChain, any, ensureChain, use, grant,
     send, signTyped, watchAsset,
     onChange: (fn) => listeners.add(fn),

@@ -51,5 +51,5 @@ pub const PRICE_SCALE: u128 = 1_000_000_000_000_000_000;
 
 /// What the operator signs, so a signature for one venue cannot be replayed
 /// at another: a tag, the vault, the coin, the price and when it was seen.
-pub const PRICE_TAG: &[u8] = b"xeet-price-v1";
+pub const PRICE_TAG: &[u8] = b"x-ai-price-v1";
 pub const PRICE_MESSAGE_LEN: usize = 13 + 32 + 32 + 16 + 8;

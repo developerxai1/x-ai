@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repaint Xeet in black and white.
+"""Repaint X AI in black and white.
 
 Every colour in the product carried a job, not a hue. This maps each job onto
 a step of one grey ladder, so nothing is left approximated by eye:
@@ -59,7 +59,7 @@ RGB = {
 TARGETS = [
     "site/site.css", "site/loupe.css", "site/site.js", "site/panel.html",
     "site/favicon.svg", "site/lockup.svg",
-    "extension/assets/loupe.css", "extension/assets/xeet.css",
+    "extension/assets/loupe.css", "extension/assets/xai.css",
     "extension/popup/popup.css", "extension/src/panel.js",
     "extension/src/panel-html.js", "extension/icons/favicon.svg",
     "extension/icons/lockup.svg",

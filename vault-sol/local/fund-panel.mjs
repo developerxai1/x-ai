@@ -19,7 +19,7 @@ const call = s.rpc(state.rpc);
 const who = process.argv[2];
 const dollars = Number(process.argv[3] || 100);
 if (!who || !/^[A-Za-z0-9]{32,44}$/.test(who)) {
-  console.error("usage: fund-panel.mjs <solana address from the Xeet popup> [dollars]");
+  console.error("usage: fund-panel.mjs <solana address from the X AI popup> [dollars]");
   process.exit(1);
 }
 

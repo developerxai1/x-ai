@@ -71,7 +71,7 @@
       return; // no panel, no crash — the page still reads
     }
     const root = document.createElement("div");
-    root.className = "xeet-lp safe";
+    root.className = "xai-lp safe";
     root.innerHTML = skeleton;
     mount.appendChild(root);
     panelRoot = root;
@@ -93,8 +93,8 @@
     }
     // chain badge + the token's real link marks (X, Telegram), product-style
     const badge = q("chainbadge");
-    if (badge && window.XEET_CHAINS) {
-      badge.innerHTML = window.XEET_CHAINS.robinhood;
+    if (badge && window.XAI_CHAINS) {
+      badge.innerHTML = window.XAI_CHAINS.robinhood;
       badge.title = "On Robinhood Chain";
     }
     const lr = q("linkrow");
@@ -105,7 +105,7 @@
       // dropped when the marks became one monochrome family taking currentColor.
       // A hand-copy of an asset is a copy, and this one had been diverging in
       // public with nothing able to notice.
-      const M = window.XEET_MARKS || {};
+      const M = window.XAI_MARKS || {};
       [[M.x, "X"], [M.telegram, "Telegram"]].filter(([svg]) => !!svg).forEach(([svg, title]) => {
         const lnk = document.createElement("span");
         lnk.className = "lnk"; lnk.title = title; lnk.innerHTML = svg;
@@ -223,13 +223,13 @@
 
   function buildFlock() {
     const fit = $("#scene-fit");
-    if (!fit || !window.XEET_CHAINS) return;
+    if (!fit || !window.XAI_CHAINS) return;
     squares = CHAIN_ORDER.map((key, i) => {
       const el = document.createElement("div");
       el.className = "sq";
       const tok = RUNNERS[i];
       el.innerHTML =
-        `<span class="fl"><span class="ca">${window.XEET_CHAINS[key] || ""}</span>` +
+        `<span class="fl"><span class="ca">${window.XAI_CHAINS[key] || ""}</span>` +
         (tok ? `<span class="tk" style="background-image:url(./${tok.img})"></span>` : "") +
         `</span>`;
       fit.appendChild(el);

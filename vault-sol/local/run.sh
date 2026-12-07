@@ -60,7 +60,7 @@ for i in $(seq 1 60); do
 done
 
 echo "starting the price service…"
-XEET_OPERATOR_KEY="$OPERATOR_SEED" XEET_PRICE_OVERRIDE=1 node local/price-service.mjs >local/.price.log 2>&1 &
+XAI_OPERATOR_KEY="$OPERATOR_SEED" XAI_PRICE_OVERRIDE=1 node local/price-service.mjs >local/.price.log 2>&1 &
 echo $! > "$PID_DIR/price.pid"
 sleep 1
 

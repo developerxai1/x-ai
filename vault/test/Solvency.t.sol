@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {XeetVault} from "../src/XeetVault.sol";
+import {XAIVault} from "../src/XAIVault.sol";
 
 /* The one property that must survive anything anybody does in any order: the
  * vault can always pay every position it has promised to pay. Everything else
@@ -24,7 +24,7 @@ contract MockUSDG {
 /* The handler is what the fuzzer is allowed to do: open, close, liquidate,
    wait, move the price, and let the house take its surplus out. */
 contract Handler is Test {
-    XeetVault public vault;
+    XAIVault public vault;
     MockUSDG public usdg;
     uint256 public opKey;
     bytes32 public market;
@@ -32,15 +32,15 @@ contract Handler is Test {
     uint256[] public ids;
     uint256 public price = 1e18;
 
-    constructor(XeetVault v, MockUSDG u, uint256 k, bytes32 m, address h) {
+    constructor(XAIVault v, MockUSDG u, uint256 k, bytes32 m, address h) {
         vault = v; usdg = u; opKey = k; market = m; house = h;
     }
 
-    function _signed() internal view returns (XeetVault.Price memory p, bytes memory sig) {
-        p = XeetVault.Price({market: market, value: price, at: uint64(block.timestamp)});
+    function _signed() internal view returns (XAIVault.Price memory p, bytes memory sig) {
+        p = XAIVault.Price({market: market, value: price, at: uint64(block.timestamp)});
         bytes32 domain = keccak256(abi.encode(
             keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-            keccak256("XeetVault"), keccak256("1"), block.chainid, address(vault)));
+            keccak256("XAIVault"), keccak256("1"), block.chainid, address(vault)));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domain, keccak256(abi.encode(
             keccak256("Price(bytes32 market,uint256 value,uint64 at)"), market, price, p.at))));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(opKey, digest);
@@ -64,7 +64,7 @@ contract Handler is Test {
         usdg.mint(t, margin);
         vm.startPrank(t);
         usdg.approve(address(vault), type(uint256).max);
-        (XeetVault.Price memory p, bytes memory s) = _signed();
+        (XAIVault.Price memory p, bytes memory s) = _signed();
         try vault.open(market, margin, lev, isLong, p, s) returns (uint256 id) { ids.push(id); } catch {}
         vm.stopPrank();
     }
@@ -74,7 +74,7 @@ contract Handler is Test {
         uint256 id = ids[bound(i, 0, ids.length - 1)];
         (address trader,,,,,, bool open_,) = vault.positions(id);
         if (!open_) return;
-        (XeetVault.Price memory p, bytes memory s) = _signed();
+        (XAIVault.Price memory p, bytes memory s) = _signed();
         vm.prank(trader);
         try vault.close(id, p, s) {} catch {}
     }
@@ -82,7 +82,7 @@ contract Handler is Test {
     function liquidate(uint256 i) public {
         if (ids.length == 0) return;
         uint256 id = ids[bound(i, 0, ids.length - 1)];
-        (XeetVault.Price memory p, bytes memory s) = _signed();
+        (XAIVault.Price memory p, bytes memory s) = _signed();
         try vault.liquidate(id, p, s) {} catch {}
     }
 
@@ -111,17 +111,17 @@ contract Handler is Test {
 }
 
 contract SolvencyTest is Test {
-    XeetVault vault;
+    XAIVault vault;
     MockUSDG usdg;
     Handler handler;
     address house = address(0x4005);
     uint256 opKey = 0xA11CE;
-    bytes32 constant MKT = keccak256("solana:XEET");
+    bytes32 constant MKT = keccak256("solana:XAI");
 
     function setUp() public {
         usdg = new MockUSDG();
         vm.prank(house);
-        vault = new XeetVault(address(usdg), vm.addr(opKey));
+        vault = new XAIVault(address(usdg), vm.addr(opKey));
         usdg.mint(house, 10_000e6);
         vm.startPrank(house);
         usdg.approve(address(vault), type(uint256).max);

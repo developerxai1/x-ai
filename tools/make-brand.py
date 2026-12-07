@@ -42,7 +42,7 @@ for rel in ['site/favicon.svg','extension/icons/favicon.svg','brand/mark.svg']:(
 for rel in ['site/lockup.svg','extension/icons/lockup.svg','brand/lockup.svg']:(ROOT/rel).write_text(lockup)
 for n in [16,32,48,128]:
     r=Raster(n,n);r.mark(0,0,n);r.save(ROOT/f'extension/icons/icon{n}.png')
-for rel,n in [('site/favicon-180.png',180),('brand/mark.png',512),('brand/x-ai-source.png',512),('brand/xeet-source.png',512)]:
+for rel,n in [('site/favicon-180.png',180),('brand/mark.png',512),('brand/x-ai-source.png',512)]:
     r=Raster(n,n);r.mark(0,0,n);r.save(ROOT/rel)
 
 grid=''.join(f'<path d="M{x} 0V640" stroke="#19252b"/>' for x in range(0,1280,80))+''.join(f'<path d="M0 {y}H1280" stroke="#19252b"/>' for y in range(0,640,80))

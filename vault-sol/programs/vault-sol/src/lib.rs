@@ -13,7 +13,7 @@ pub use state::*;
 
 declare_id!("EHwwa3q9WQd3s5NzWvUZjk83zuCyApDbXep6DPEjyMzx");
 
-/* Xeet — leverage on coins no exchange will list, with a vault as the
+/* X AI — leverage on coins no exchange will list, with a vault as the
  * counterparty to every position in it.
  *
  * The whole product is three fences and an escape hatch:

@@ -131,7 +131,7 @@
      The contract and its tests are in vault/ at the root of this repo. */
   const VAULT = {
     chain: "robinhood",
-    address: "",                                    // XeetVault, after deploy
+    address: "",                                    // XAIVault, after deploy
     usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",   // 6 decimals, verified on chain 4663
     price: "http://127.0.0.1:8910/api/price",          // the operator's signing service
   };
@@ -179,5 +179,5 @@
     goplus: "https://api.gopluslabs.io/api/v1",
   };
 
-  g.XEET_CFG = { FEE, CHAINS, BY_DS, BY_GT, DEFAULTS, API, VAULT, SVAULT };
+  g.XAI_CFG = { FEE, CHAINS, BY_DS, BY_GT, DEFAULTS, API, VAULT, SVAULT };
 })(typeof self !== "undefined" ? self : window);

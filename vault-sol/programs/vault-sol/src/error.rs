@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[error_code]
-pub enum XeetError {
+pub enum XAIError {
     #[msg("the vault is paused for new positions")]
     Paused,
     #[msg("this coin is not listed")]

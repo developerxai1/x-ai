@@ -16,8 +16,8 @@
 (() => {
   "use strict";
 
-  const P = window.XEET_PANEL;
-  const CFG = window.XEET_CFG;
+  const P = window.XAI_PANEL;
+  const CFG = window.XAI_CFG;
 
   let settings = { on: true, hoverDelay: 130, scanCashtags: true, scanAddresses: true };
 
@@ -72,19 +72,19 @@
   }
 
   /* --------------------------------------------------------------- marks */
-  const MARK = "xeet-tag";
+  const MARK = "xai-tag";
   const seenSymbols = new Map(); // SYMBOL → { stage, at }
   const STAGE_TTL = 3 * 60 * 1000;
 
   function markLink(a) {
-    if (a.dataset.xeet) return;
+    if (a.dataset.xai) return;
     const text = (a.textContent || "").trim();
     const m = /^\$([A-Za-z][A-Za-z0-9_]{1,14})$/.exec(text);
     if (!m) return;
     const sym = m[1].toUpperCase();
     if (SKIP.has(sym)) return;
-    a.dataset.xeet = "1";
-    a.dataset.xeetQuery = "$" + sym;
+    a.dataset.xai = "1";
+    a.dataset.xaiQuery = "$" + sym;
     a.classList.add(MARK);
     attach(a);
     watchStage(a, sym);
@@ -129,10 +129,10 @@
       if (h.start < at) continue;
       if (h.start > at) frag.appendChild(document.createTextNode(text.slice(at, h.start)));
       const span = document.createElement("span");
-      span.className = MARK + (h.kind === "ca" ? " xeet-ca" : "");
+      span.className = MARK + (h.kind === "ca" ? " xai-ca" : "");
       span.textContent = text.slice(h.start, h.end);
-      span.dataset.xeet = "1";
-      span.dataset.xeetQuery = h.query;
+      span.dataset.xai = "1";
+      span.dataset.xaiQuery = h.query;
       attach(span);
       if (h.kind === "sym") watchStage(span, h.sym);
       frag.appendChild(span);
@@ -141,7 +141,7 @@
     if (at < text.length) frag.appendChild(document.createTextNode(text.slice(at)));
 
     // No "already wrapped" flag on the parent. The text nodes this creates
-    // live inside .xeet-tag spans, which the walker rejects, so a second pass
+    // live inside .xai-tag spans, which the walker rejects, so a second pass
     // cannot double-wrap them — while a sticky flag would make the parent
     // permanently unscannable and leave a re-rendered post bare forever.
     try {
@@ -154,8 +154,8 @@
 
   function unmarkAll() {
     document.querySelectorAll("." + MARK).forEach((n) => {
-      n.classList.remove(MARK, "xeet-warm", "xeet-running", "xeet-sending", "xeet-live");
-      delete n.dataset.xeet;
+      n.classList.remove(MARK, "xai-warm", "xai-running", "xai-sending", "xai-live");
+      delete n.dataset.xai;
     });
   }
 
@@ -169,14 +169,14 @@
       const delay = settings.hoverDelay ?? 130;
       hoverTimer = setTimeout(() => {
         if (!settings.on) return;
-        document.querySelectorAll(".xeet-live").forEach((n) => n.classList.remove("xeet-live"));
-        node.classList.add("xeet-live");
-        P.open(node, { query: node.dataset.xeetQuery, symbol: node.dataset.xeetQuery.replace("$", "") });
+        document.querySelectorAll(".xai-live").forEach((n) => n.classList.remove("xai-live"));
+        node.classList.add("xai-live");
+        P.open(node, { query: node.dataset.xaiQuery, symbol: node.dataset.xaiQuery.replace("$", "") });
       }, delay);
     });
     node.addEventListener("mouseleave", () => {
       clearTimeout(hoverTimer);
-      node.classList.remove("xeet-live");
+      node.classList.remove("xai-live");
       P.leaveAnchor();
     });
     // A marked cashtag inside a post: clicking it should open the panel, not
@@ -187,7 +187,7 @@
       e.stopPropagation();
       clearTimeout(hoverTimer);
       P.enterAnchor();
-      P.open(node, { query: node.dataset.xeetQuery });
+      P.open(node, { query: node.dataset.xaiQuery });
     });
   }
 
@@ -204,7 +204,7 @@
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
-      const sym = e.target.dataset.xeetSym;
+      const sym = e.target.dataset.xaiSym;
       if (!sym) continue;
       const known = seenSymbols.get(sym);
       if (known && Date.now() - known.at < STAGE_TTL) { paint(e.target, known.stage); continue; }
@@ -216,7 +216,7 @@
   }, { rootMargin: "120px" });
 
   function watchStage(node, sym) {
-    node.dataset.xeetSym = sym;
+    node.dataset.xaiSym = sym;
     const known = seenSymbols.get(sym);
     if (known && Date.now() - known.at < STAGE_TTL) return paint(node, known.stage);
     io.observe(node);
@@ -230,7 +230,7 @@
         .then((r) => {
           const stage = r && r.token ? P.stageFor(r.token, "m5") : "quiet";
           seenSymbols.set(sym, { stage, at: Date.now() });
-          document.querySelectorAll(`[data-xeet-sym="${cssEsc(sym)}"]`).forEach((n) => paint(n, stage));
+          document.querySelectorAll(`[data-xai-sym="${cssEsc(sym)}"]`).forEach((n) => paint(n, stage));
         })
         .catch(() => { seenSymbols.set(sym, { stage: "quiet", at: Date.now() }); })
         .finally(() => {
@@ -242,8 +242,8 @@
   }
 
   function paint(node, stage) {
-    node.classList.remove("xeet-warm", "xeet-running", "xeet-sending");
-    if (stage && stage !== "quiet") node.classList.add("xeet-" + stage);
+    node.classList.remove("xai-warm", "xai-running", "xai-sending");
+    if (stage && stage !== "quiet") node.classList.add("xai-" + stage);
   }
 
   function cssEsc(s) { return s.replace(/["\\]/g, "\\$&"); }
@@ -269,12 +269,12 @@
       // or replaced post; the presence check catches the case that a
       // signature alone misses — React re-rendering the same text and
       // throwing away our spans, which leaves the signature identical and the
-      // marks gone. Blocks with nothing to mark carry xeetNone so they are not
+      // marks gone. Blocks with nothing to mark carry xaiNone so they are not
       // re-walked on every frame forever.
       const sig = block.textContent.length + ":" + block.textContent.slice(0, 24);
-      if (block.dataset.xeetSig === sig &&
-        (block.dataset.xeetNone === "1" || block.querySelector("." + MARK))) continue;
-      block.dataset.xeetSig = sig;
+      if (block.dataset.xaiSig === sig &&
+        (block.dataset.xaiNone === "1" || block.querySelector("." + MARK))) continue;
+      block.dataset.xaiSig = sig;
       let made = 0;
       const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, {
         acceptNode: (n) => {
@@ -289,7 +289,7 @@
       while ((n = walker.nextNode())) nodes.push(n);
       for (const node of nodes) if (markText(node)) made++;
       if (!made && block.querySelector("." + MARK)) made = 1; // X linked it for us
-      block.dataset.xeetNone = made ? "0" : "1";
+      block.dataset.xaiNone = made ? "0" : "1";
     }
   }
 

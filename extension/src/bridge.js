@@ -17,7 +17,7 @@
 
 (() => {
   "use strict";
-  const NS = "__xeet_bridge";
+  const NS = "__xai_bridge";
 
   /* --------------------------------------------------------------- base58 */
   const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";

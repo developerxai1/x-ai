@@ -38,11 +38,11 @@
    * build when they disagree. */
   const BUILD = "0.1.0";
 
-  const { CHAINS, FEE } = g.XEET_CFG;
-  const F = g.XEET_FMT;
-  const W = g.XEET_WALLET;
-  const MARKS = g.XEET_MARKS || {};
-  const CHAIN_SVG = g.XEET_CHAINS || {};
+  const { CHAINS, FEE } = g.XAI_CFG;
+  const F = g.XAI_FMT;
+  const W = g.XAI_WALLET;
+  const MARKS = g.XAI_MARKS || {};
+  const CHAIN_SVG = g.XAI_CHAINS || {};
 
   /* Reloading or updating the extension kills every content script already
      running in an open tab. This one keeps its listeners and its markup, so
@@ -138,12 +138,12 @@
 
   /* One line, once, on the panel itself — where somebody is already looking. */
   function announceOrphan() {
-    if (!root || root.querySelector(".xeet-orphan")) return;
+    if (!root || root.querySelector(".xai-orphan")) return;
     // The empty card already carries the message and the button. A second copy
     // of both, behind it, is what this was doing.
-    if (root.querySelector(".xeet-empty")) return;
+    if (root.querySelector(".xai-empty")) return;
     const bar = document.createElement("div");
-    bar.className = "xeet-orphan";
+    bar.className = "xai-orphan";
     bar.textContent = orphanText || "X AI was reloaded — refresh this page to use it here.";
     const go = document.createElement("button");
     go.type = "button";
@@ -196,10 +196,10 @@
   function mount() {
     if (host) return;
     host = document.createElement("div");
-    host.className = "xeet-host xeet-hidden";
+    host.className = "xai-host xai-hidden";
     root = document.createElement("div");
-    root.className = "xeet-lp";
-    root.innerHTML = g.XEET_PANEL_HTML;
+    root.className = "xai-lp";
+    root.innerHTML = g.XAI_PANEL_HTML;
     host.appendChild(root);
     document.body.appendChild(host);
 
@@ -448,7 +448,7 @@
     });
     resetFaces();
     skeleton(spec);
-    host.classList.remove("xeet-hidden");
+    host.classList.remove("xai-hidden");
     place(anchor);
 
     let res;
@@ -472,12 +472,12 @@
   function close() {
     if (!host) return;
     openToken++;
-    host.classList.add("xeet-hidden");
+    host.classList.add("xai-hidden");
     hideTip();
     stopRefresh();
     clearTimeout(dismissTimer);
     if (loupe) loupe.classList.remove("confirmed", "flipping", "finishing");
-    if (session && session.anchor) session.anchor.classList.remove("xeet-live");
+    if (session && session.anchor) session.anchor.classList.remove("xai-live");
     session = null;
     pinned = false;
     if (el.pincorner) el.pincorner.classList.remove("on");
@@ -502,9 +502,9 @@
     root.classList.remove("selling", "needsapprove", "hasrisk", "danger", "warn", "unscreened");
     root.classList.add("safe");
     back.innerHTML = '<div class="review" data-el="review"></div>';
-    const chip = root.querySelector(".xeet-anchor");
+    const chip = root.querySelector(".xai-anchor");
     if (chip) chip.remove();
-    root.querySelectorAll(".xeet-pickwrap").forEach((n) => n.remove());
+    root.querySelectorAll(".xai-pickwrap").forEach((n) => n.remove());
     el.review = back.firstElementChild;
     if (el.riskbar) el.riskbar.hidden = true;
     if (el.split) el.split.hidden = true;
@@ -516,7 +516,7 @@
      panel shows the previous failure while it loads. */
   function ensureMarkup() {
     if (root.querySelector(".ihead")) return;
-    root.innerHTML = g.XEET_PANEL_HTML;
+    root.innerHTML = g.XAI_PANEL_HTML;
     el = {};
     root.querySelectorAll("[data-el]").forEach((n) => { el[n.dataset.el] = n; });
     loupe = root.querySelector(".loupe");
@@ -530,12 +530,12 @@
     const label = spec.query.startsWith("$") ? spec.query : "$" + (spec.symbol || "…");
     setText("tksym", label.replace(/^\$?/, "$"));
     setText("name", "looking it up");
-    el.name.classList.add("xeet-skel");
+    el.name.classList.add("xai-skel");
     setText("price", "$0.0000");
-    el.price.classList.add("xeet-skel");
+    el.price.classList.add("xai-skel");
     setText("chg", "+0.00%");
-    el.chg.classList.add("xeet-skel");
-    for (const k of ["mcap", "liq", "vol"]) { setText(k, "—"); el[k].classList.add("xeet-skel"); }
+    el.chg.classList.add("xai-skel");
+    for (const k of ["mcap", "liq", "vol"]) { setText(k, "—"); el[k].classList.add("xai-skel"); }
     if (el.holders_s) el.holders_s.hidden = true;
     if (el.bezel) el.bezel.textContent = "";
     if (el.chartsvg) el.chartsvg.classList.remove("in");
@@ -547,7 +547,7 @@
 
   function empty(spec, why) {
     const intel = root.querySelector(".intel");
-    intel.innerHTML = '<div class="xeet-empty"><b></b><span></span></div>';
+    intel.innerHTML = '<div class="xai-empty"><b></b><span></span></div>';
     const card = intel.firstElementChild;
     card.querySelector("b").textContent = spec.query.startsWith("0x") || spec.query.length > 20
       ? F.shortAddr(spec.query, 6, 6)
@@ -570,12 +570,12 @@
       // The bar is made the moment a request fails, which is before this card
       // exists — so guarding the bar against the card was checking too early.
       // The card supersedes it: same message, same button, one object.
-      const bar = root.querySelector(".xeet-orphan");
+      const bar = root.querySelector(".xai-orphan");
       if (bar) bar.remove();
 
       const go = document.createElement("button");
       go.type = "button";
-      go.className = "xeet-empty-go";
+      go.className = "xai-empty-go";
       go.textContent = "Refresh";
       go.addEventListener("click", (e) => { e.stopPropagation(); location.reload(); });
       card.appendChild(go);
@@ -588,7 +588,7 @@
   }
 
   /* ------------------------------------------------------------- filling */
-  function setText(key, v) { const n = el[key]; if (n) { n.textContent = v; n.classList.remove("xeet-skel"); } }
+  function setText(key, v) { const n = el[key]; if (n) { n.textContent = v; n.classList.remove("xai-skel"); } }
 
   async function fill() {
     const t = session.token;
@@ -707,12 +707,12 @@
      X AI opens the best market and says how many others there are — the
      ambiguity is visible without costing a click on every hover. */
   function marketsChip() {
-    const old = root.querySelector(".xeet-anchor");
+    const old = root.querySelector(".xai-anchor");
     if (old) old.remove();
     const list = session.candidates || [];
     if (list.length < 2) return;
     const chip = document.createElement("button");
-    chip.className = "xeet-anchor";
+    chip.className = "xai-anchor";
     chip.type = "button";
     chip.textContent = `${list.length} markets for $${(session.token.symbol || "").toUpperCase()}`;
     chip.addEventListener("click", (e) => { e.stopPropagation(); showPicker(); });
@@ -723,52 +723,52 @@
     closeMenus();
     const list = session.candidates || [];
     const wrap = document.createElement("div");
-    wrap.className = "xeet-pickwrap";
+    wrap.className = "xai-pickwrap";
     const card = document.createElement("div");
-    card.className = "xeet-pick";
+    card.className = "xai-pick";
     card.innerHTML =
-      '<div class="xeet-pick-head"><div class="xeet-pick-title"></div><div class="xeet-pick-sub"></div></div>' +
-      '<div class="xeet-pick-list"></div>';
-    card.querySelector(".xeet-pick-title").textContent = "$" + (session.token.symbol || "").toUpperCase();
-    card.querySelector(".xeet-pick-sub").textContent =
+      '<div class="xai-pick-head"><div class="xai-pick-title"></div><div class="xai-pick-sub"></div></div>' +
+      '<div class="xai-pick-list"></div>';
+    card.querySelector(".xai-pick-title").textContent = "$" + (session.token.symbol || "").toUpperCase();
+    card.querySelector(".xai-pick-sub").textContent =
       `${list.length} tokens trade under this name. Ranked by tradable depth.`;
 
-    const rows = card.querySelector(".xeet-pick-list");
+    const rows = card.querySelector(".xai-pick-list");
     list.forEach((c, i) => {
       const b = document.createElement("button");
-      b.className = "xeet-pick-row";
+      b.className = "xai-pick-row";
       b.type = "button";
       const logo = document.createElement("span");
-      logo.className = "xeet-pick-logo";
+      logo.className = "xai-pick-logo";
       logo.textContent = (c.symbol || "?").slice(0, 1).toUpperCase();
       const main = document.createElement("span");
-      main.className = "xeet-pick-main";
+      main.className = "xai-pick-main";
       const sym = document.createElement("span");
-      sym.className = "xeet-pick-sym";
+      sym.className = "xai-pick-sym";
       const nm = document.createElement("span");
       nm.textContent = c.name || c.symbol;
       const badge = document.createElement("span");
-      badge.className = "xeet-pick-chain";
+      badge.className = "xai-pick-chain";
       badge.innerHTML = CHAIN_SVG[c.chain] || "";
       sym.append(nm, badge);
       if (i === 0) {
         const tag = document.createElement("span");
-        tag.className = "xeet-pick-tag";
+        tag.className = "xai-pick-tag";
         tag.textContent = "PICKED";
         sym.appendChild(tag);
       }
       if (c.liquidity < 25000) {
         const tag = document.createElement("span");
-        tag.className = "xeet-pick-tag warn";
+        tag.className = "xai-pick-tag warn";
         tag.textContent = "THIN";
         sym.appendChild(tag);
       }
       const stats = document.createElement("span");
-      stats.className = "xeet-pick-stats";
+      stats.className = "xai-pick-stats";
       stats.textContent = `${c.chainName} · ${F.usdShort(c.liquidity)} liq · ${F.usdShort(c.volume && c.volume.h24)} 24h · ${F.shortAddr(c.address, 4, 4)}`;
       main.append(sym, stats);
       const car = document.createElement("span");
-      car.className = "xeet-pick-car";
+      car.className = "xai-pick-car";
       car.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
       b.append(logo, main, car);
       b.addEventListener("click", async (e) => {
@@ -961,11 +961,11 @@
       dot.setAttribute("cy", Y(ys[ys.length - 1]).toFixed(1));
     }
     // Direction, without hue: a gain is drawn at full white, a loss at the
-    // muted step. The two fills differ too (xeetg / xeetgr), so the shape under
+    // muted step. The two fills differ too (xaig / xaigr), so the shape under
     // the line reads even where a single hairline would not.
     const up = ys[ys.length - 1] >= ys[0];
     line.setAttribute("stroke", up ? "#FFFFFF" : "#8A9199");
-    area.setAttribute("fill", up ? "url(#xeetg)" : "url(#xeetgr)");
+    area.setAttribute("fill", up ? "url(#xaig)" : "url(#xaigr)");
     if (dot) dot.setAttribute("fill", up ? "#FFFFFF" : "#8A9199");
 
     // Hand the hover the same numbers the line was drawn from. Reading a price
@@ -1047,7 +1047,7 @@
     box.innerHTML = "";
     lines.forEach((l, i) => {
       const d = document.createElement("div");
-      d.className = "xeettip-l";
+      d.className = "xaitip-l";
       if (i === 0) d.style.fontWeight = "750";
       d.textContent = l;
       box.appendChild(d);
@@ -1776,10 +1776,10 @@
   function menu(anchorEl, items) {
     closeMenus();
     const m = document.createElement("div");
-    m.className = "xeet-lp-menu";
+    m.className = "xai-lp-menu";
     items.forEach((it) => {
       const row = document.createElement("div");
-      row.className = "xeet-lp-mi";
+      row.className = "xai-lp-mi";
       const a = document.createElement("span");
       a.textContent = it.label;
       const b = document.createElement("span");
@@ -1801,7 +1801,7 @@
   }
 
   function closeMenus() {
-    root.querySelectorAll(".xeet-lp-menu").forEach((n) => n.remove());
+    root.querySelectorAll(".xai-lp-menu").forEach((n) => n.remove());
     root.querySelectorAll(".seg.open").forEach((n) => n.classList.remove("open"));
     root.querySelectorAll(".wpick").forEach((n) => n.remove());
   }
@@ -2013,7 +2013,7 @@
           say(err.rejected
             ? "You declined the request in " + w.name + "."
             : (err.message || "The wallet did not answer."));
-          console.warn("[xeet] connect failed:", w.id, err);
+          console.warn("[xai] connect failed:", w.id, err);
         }
       });
       ul.appendChild(b);
@@ -2444,7 +2444,7 @@
        wants to show a trade is the moment it lands — not later, from a list.
        The multiple is computed from THIS device's history and appears only
        when that history covers the whole position; see src/card.js. */
-    if (window.XEET_CARD) {
+    if (window.XAI_CARD) {
       const share = document.createElement("button");
       share.className = "fin-watch";
       share.type = "button";
@@ -2462,18 +2462,18 @@
             address: session.token.address,
             inAmount: q.inAmount, outAmount: q.outAmount, usd: usd || 0,
           };
-          const blob = await window.XEET_CARD.drawCard({
+          const blob = await window.XAI_CARD.drawCard({
             side: entry.side,
             symbol: session.token.symbol,
             chainName: chain.name,
             inAmount: q.inAmount, inSymbol: from.symbol,
             outAmount: q.outAmount, outSymbol: to.symbol,
             usd,
-            multiple: window.XEET_CARD.multipleFrom(history, entry),
+            multiple: window.XAI_CARD.multipleFrom(history, entry),
           }, chrome.runtime.getURL("icons/icon128.png"),
              chrome.runtime.getURL("assets/shards.jpg"));
-          const how = await window.XEET_CARD.deliver(
-            blob, `xeet-${(session.token.symbol || "trade").toLowerCase()}.png`);
+          const how = await window.XAI_CARD.deliver(
+            blob, `xai-${(session.token.symbol || "trade").toLowerCase()}.png`);
           share.classList.add("done");
           label.textContent = how === "copied" ? "Copied — paste it in a post" : "Saved to downloads";
         } catch (e) {
@@ -2574,7 +2574,7 @@
     placing = true;
     requestAnimationFrame(() => {
       placing = false;
-      if (session && session.anchor && host && !host.classList.contains("xeet-hidden")) place(session.anchor);
+      if (session && session.anchor && host && !host.classList.contains("xai-hidden")) place(session.anchor);
     });
   }
   window.addEventListener("scroll", reposition, { passive: true });
@@ -2599,12 +2599,12 @@
     pinned = true;
     session = session || { anchor: ghost, spec: {}, token: null, range: "24h", side: "buy" };
     session.anchor = ghost;
-    host.classList.remove("xeet-hidden");
+    host.classList.remove("xai-hidden");
     place(ghost);
     walletMenu();
   }
 
-  g.XEET_PANEL = {
+  g.XAI_PANEL = {
     open, close, leaveAnchor, connectWallet,
     enterAnchor: () => { overAnchor = true; cancelClose(); },
     isOpen: () => !!session,

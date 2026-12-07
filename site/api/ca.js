@@ -14,16 +14,16 @@
  */
 const crypto = require("node:crypto");
 
-const KEYS = { ca: "xeet_ca", x: "xeet_x" };
+const KEYS = { ca: "xai_ca", x: "xai_x" };
 const {
-  XEET_EDGE_ID, XEET_EDGE_TOKEN, XEET_WRITE_TOKEN, XEET_TEAM_ID,
-  XEET_ADMIN_USER, XEET_ADMIN_SALT, XEET_ADMIN_HASH,
+  XAI_EDGE_ID, XAI_EDGE_TOKEN, XAI_WRITE_TOKEN, XAI_TEAM_ID,
+  XAI_ADMIN_USER, XAI_ADMIN_SALT, XAI_ADMIN_HASH,
 } = process.env;
 
 /* An empty value is not an error: it means "not announced yet", which is what
    the page renders as "soon". */
 async function read(key) {
-  const url = `https://edge-config.vercel.com/${XEET_EDGE_ID}/item/${KEYS[key]}?token=${XEET_EDGE_TOKEN}`;
+  const url = `https://edge-config.vercel.com/${XAI_EDGE_ID}/item/${KEYS[key]}?token=${XAI_EDGE_TOKEN}`;
   const r = await fetch(url, { cache: "no-store" });
   if (r.status === 404) return "";
   if (!r.ok) throw new Error("edge config read failed: " + r.status);
@@ -33,11 +33,11 @@ async function read(key) {
 
 async function write(items) {
   const r = await fetch(
-    `https://api.vercel.com/v1/edge-config/${XEET_EDGE_ID}/items?teamId=${XEET_TEAM_ID}`,
+    `https://api.vercel.com/v1/edge-config/${XAI_EDGE_ID}/items?teamId=${XAI_TEAM_ID}`,
     {
       method: "PATCH",
       headers: {
-        authorization: `Bearer ${XEET_WRITE_TOKEN}`,
+        authorization: `Bearer ${XAI_WRITE_TOKEN}`,
         "content-type": "application/json",
       },
       body: JSON.stringify({
@@ -54,10 +54,10 @@ function authorized(user, pass) {
   if (typeof user !== "string" || typeof pass !== "string") return false;
   const nameOk = crypto.timingSafeEqual(
     crypto.createHash("sha256").update(user).digest(),
-    crypto.createHash("sha256").update(XEET_ADMIN_USER || "").digest(),
+    crypto.createHash("sha256").update(XAI_ADMIN_USER || "").digest(),
   );
-  const got = crypto.scryptSync(pass, Buffer.from(XEET_ADMIN_SALT, "hex"), 32);
-  const want = Buffer.from(XEET_ADMIN_HASH, "hex");
+  const got = crypto.scryptSync(pass, Buffer.from(XAI_ADMIN_SALT, "hex"), 32);
+  const want = Buffer.from(XAI_ADMIN_HASH, "hex");
   const passOk = got.length === want.length && crypto.timingSafeEqual(got, want);
   return nameOk && passOk;
 }

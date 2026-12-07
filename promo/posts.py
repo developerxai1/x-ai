@@ -144,7 +144,7 @@ os.makedirs(AV, exist_ok=True)
 for i, p in enumerate(picked):
     dst = os.path.join(AV, f"{i:02d}.jpg")
     subprocess.run(["curl", "-s", "-m", "30", "-o", dst, p["avatar"]], check=False)
-    p["avatarFile"] = f"xeet/av/{i:02d}.jpg" if os.path.getsize(dst) > 500 else None
+    p["avatarFile"] = f"xai/av/{i:02d}.jpg" if os.path.getsize(dst) > 500 else None
 
 json.dump(picked, open(os.path.join(HERE, "posts.json"), "w"), indent=1, ensure_ascii=False)
 print(f"\n{len(picked)} posts -> promo/posts.json")

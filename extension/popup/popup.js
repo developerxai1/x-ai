@@ -12,9 +12,9 @@
 
 (() => {
   "use strict";
-  const F = window.XEET_FMT;
-  const { CHAINS, FEE, DEFAULTS } = window.XEET_CFG;
-  const CHAIN_SVG = window.XEET_CHAINS || {};
+  const F = window.XAI_FMT;
+  const { CHAINS, FEE, DEFAULTS } = window.XAI_CFG;
+  const CHAIN_SVG = window.XAI_CHAINS || {};
   const $ = (s) => document.querySelector(s);
 
   const send = (msg) => new Promise((resolve, reject) => {
@@ -493,18 +493,18 @@
         e.stopPropagation();                      // the row itself opens the explorer
         card.disabled = true;
         try {
-          const blob = await window.XEET_CARD.drawCard({
+          const blob = await window.XAI_CARD.drawCard({
             side: s.side,
             symbol: s.symbol,
             chainName: (CHAINS[s.chain] || {}).name || s.chain,
             inAmount: s.inAmount, inSymbol: s.inSymbol,
             outAmount: s.outAmount, outSymbol: s.outSymbol,
             usd: s.usd,
-            multiple: window.XEET_CARD.multipleFrom(list, s),
+            multiple: window.XAI_CARD.multipleFrom(list, s),
           }, chrome.runtime.getURL("icons/icon128.png"),
              chrome.runtime.getURL("assets/shards.jpg"));
-          const how = await window.XEET_CARD.deliver(
-            blob, `xeet-${(s.symbol || "trade").toLowerCase()}.png`);
+          const how = await window.XAI_CARD.deliver(
+            blob, `xai-${(s.symbol || "trade").toLowerCase()}.png`);
           card.classList.add("done");
           card.title = how === "copied" ? "Copied — paste it in a post" : "Saved to downloads";
           setTimeout(() => { card.classList.remove("done"); card.title = "Trade card"; }, 2000);

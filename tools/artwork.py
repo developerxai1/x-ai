@@ -53,7 +53,7 @@ def font(family, weight, size):
             raise SystemExit(f"no latin subset for {family}")
         f = TTFont(SITE / "fonts" / f"{src}.woff2")
         f.flavor = None
-        out = pathlib.Path("/tmp") / f"xeet-{family.replace(' ', '')}-{weight}.ttf"
+        out = pathlib.Path("/tmp") / f"xai-{family.replace(' ', '')}-{weight}.ttf"
         instantiateVariableFont(f, {"wght": weight}).save(out)
         _cache[key] = out
     return ImageFont.truetype(str(_cache[key]), size)
@@ -174,7 +174,7 @@ MARK_FULL = (512, 464)
 def lockup(d, x, baseline, size=34, fill=PAPER):
     """The mark AS the letter X, followed by "AI".
 
-    It used to be the mark beside a whole "xeet", which spelled the X twice.
+    It used to be the mark beside a whole "xai", which spelled the X twice.
     Setting it as a letter means fitting the X's own box to the cap height and
     the baseline — not the whole image, whose cursor hangs past both — and then
     starting the word clear of that cursor, since it reaches into exactly the

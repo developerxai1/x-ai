@@ -1,7 +1,7 @@
 /* X AI — talking to the vault.
  *
  * The venue for coins no exchange will list is a contract on Robinhood Chain
- * (contracts/XeetVault.sol in this repo). This file is the only thing that
+ * (vault/src/XAIVault.sol in this repo). This file is the only thing that
  * knows how to speak to it: what a market is called, how a call is encoded,
  * and where the signed price comes from.
  *

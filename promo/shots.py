@@ -14,7 +14,7 @@ from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VIDEO = os.path.expanduser("~/Projects/promo-videos")
-OUT = os.path.join(VIDEO, "public", "xeet", "shots")
+OUT = os.path.join(VIDEO, "public", "xai", "shots")
 posts = json.load(open(os.path.join(HERE, "posts.json")))
 os.makedirs(OUT, exist_ok=True)
 
@@ -22,7 +22,7 @@ kept = []
 for i, p in enumerate(posts):
     dst = os.path.join(OUT, f"{i:02d}.png")
     if not os.path.exists(dst):
-        props = os.path.join("/tmp", f"xeet-props-{i}.json")
+        props = os.path.join("/tmp", f"xai-props-{i}.json")
         json.dump({"id": p["url"].rsplit("/", 1)[-1], "handle": p["handle"]}, open(props, "w"))
         r = subprocess.run(
             ["npx", "remotion", "still", "TweetEmbed", dst, f"--props={props}", "--log=error"],
@@ -39,9 +39,9 @@ for i, p in enumerate(posts):
         os.remove(dst)
         continue
     im.crop(box).save(dst)
-    kept.append({**p, "shot": f"xeet/shots/{i:02d}.png",
+    kept.append({**p, "shot": f"xai/shots/{i:02d}.png",
                  "w": box[2] - box[0], "h": box[3] - box[1]})
     print(f"{i:02d} {p['handle']:<18} {box[2]-box[0]}x{box[3]-box[1]}", flush=True)
 
-json.dump(kept, open(os.path.join(VIDEO, "public", "xeet", "shots.json"), "w"), indent=1, ensure_ascii=False)
-print(f"\n{len(kept)} shots -> public/xeet/shots/")
+json.dump(kept, open(os.path.join(VIDEO, "public", "xai", "shots.json"), "w"), indent=1, ensure_ascii=False)
+print(f"\n{len(kept)} shots -> public/xai/shots/")

@@ -16,7 +16,7 @@ import * as v from "./vault.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RPC = process.env.RPC || "http://127.0.0.1:8899";
-const COIN = process.env.COIN || "6HFJ5sxVoEtczr9siAUeGssmpfhQSS3pEoBcCycUpump";  // $XEET
+const COIN = process.env.COIN || "6HFJ5sxVoEtczr9siAUeGssmpfhQSS3pEoBcCycUpump";  // the sample token
 const HOUSE_CAPITAL = Number(process.env.HOUSE_CAPITAL || 60);    // dollars the house puts up
 const TRADER_USD = Number(process.env.TRADER_USD || 100);         // dollars to trade with
 const MAX_MARGIN = Number(process.env.MAX_MARGIN || 25);          // per position

@@ -19,7 +19,7 @@ if [ "${1:-on}" = "off" ]; then
     let s = fs.readFileSync(f, "utf8");
     s = set(s, "local-rpc", "");
     s = set(s, "local-mint", "");
-    s = set(s, "local-price", "https://xeet.click/api/price");
+    s = set(s, "local-price", "http://127.0.0.1:8910/api/price");
     fs.writeFileSync(f, s);
   '
   echo "extension points at nothing local again"
@@ -48,13 +48,13 @@ fi
 # The wired build goes to the desktop and the repo copy is put back at once:
 # a config with 127.0.0.1 in it is one careless commit away from shipping.
 if [ "${1:-on}" != "off" ]; then
-  OUT="$HOME/Desktop/Xeet-$(node -p 'require("./extension/manifest.json").version')-preview"
-  rm -rf /tmp/xeet-preview && mkdir -p /tmp/xeet-preview
-  unzip -q -o dist/xeet-extension.zip -d /tmp/xeet-preview
-  rm -rf "$OUT" && mkdir -p "$OUT" && cp -R /tmp/xeet-preview/xeet/. "$OUT/"
+  OUT="$HOME/Desktop/XAI-$(node -p 'require("./extension/manifest.json").version')-preview"
+  rm -rf /tmp/xai-preview && mkdir -p /tmp/xai-preview
+  unzip -q -o dist/x-ai-extension.zip -d /tmp/xai-preview
+  rm -rf "$OUT" && mkdir -p "$OUT" && cp -R /tmp/xai-preview/x-ai/. "$OUT/"
   "$SELF" off >/dev/null
   echo "preview build: $OUT"
-  echo "In chrome://extensions press reload on it, then hover a \$XEET post."
+  echo "In chrome://extensions press reload on it, then hover a post containing the sample token's contract address."
 else
   echo "built."
 fi

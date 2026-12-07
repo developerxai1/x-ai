@@ -61,7 +61,7 @@
 
 import * as evm from "./evm.js";
 
-const DB = "xeet", STORE = "keys";
+const DB = "xai", STORE = "keys";
 
 /* --------------------------------------------------------------- base58 */
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";

@@ -3,7 +3,7 @@ use solana_instructions_sysvar::load_instruction_at_checked;
 use solana_sdk_ids::{ed25519_program, sysvar::instructions::ID as IX_SYSVAR_ID};
 
 use crate::constants::*;
-use crate::error::XeetError;
+use crate::error::XAIError;
 
 /* The price, and the one thing this program trusts.
  *
@@ -47,12 +47,12 @@ pub fn verify(
     at: i64,
     now: i64,
 ) -> Result<Attested> {
-    require!(value > 0, XeetError::ZeroPrice);
+    require!(value > 0, XAIError::ZeroPrice);
     require!(
         at + MAX_PRICE_AGE >= now && at <= now + MAX_PRICE_SKEW,
-        XeetError::StalePrice
+        XAIError::StalePrice
     );
-    require_keys_eq!(*ix_sysvar.key, IX_SYSVAR_ID, XeetError::BadSignature);
+    require_keys_eq!(*ix_sysvar.key, IX_SYSVAR_ID, XAIError::BadSignature);
 
     let want = message_for(vault_key, token, value, at);
 
@@ -72,7 +72,7 @@ pub fn verify(
             return Ok(Attested { value, at });
         }
     }
-    Err(XeetError::BadSignature.into())
+    Err(XAIError::BadSignature.into())
 }
 
 /* The ed25519 program's own layout: a count, a padding byte, then one

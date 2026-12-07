@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/* Xeet — the vault behind leverage on coins no exchange will list.
+/* X AI — the vault behind leverage on coins no exchange will list.
  *
  * WHAT THIS IS. A one-sided venue. Traders open small leveraged positions on
  * a memecoin; the house — whoever funded this contract — is the counterparty
@@ -38,7 +38,7 @@ interface IERC20 {
     function balanceOf(address who) external view returns (uint256);
 }
 
-contract XeetVault {
+contract XAIVault {
     /* ------------------------------------------------------------ shape */
 
     struct Market {
@@ -156,7 +156,7 @@ contract XeetVault {
         operator = operator_;
         _domainSeparator = keccak256(abi.encode(
             keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-            keccak256("XeetVault"),
+            keccak256("XAIVault"),
             keccak256("1"),
             block.chainid,
             address(this)

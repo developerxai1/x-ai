@@ -320,7 +320,7 @@ body::after {
   filter: drop-shadow(0 34px 70px rgba(0, 0, 0, .6));
   will-change: transform, opacity, filter;
 }
-.panelmount .xeet-lp { position: relative; }
+.panelmount .xai-lp { position: relative; }
 
 /* -- tile balance (site fixture: qty+symbol on one line) ---------------- */
 .scene-stage .tile { gap: 4px !important; }

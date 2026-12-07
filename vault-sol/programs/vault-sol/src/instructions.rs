@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{transfer_checked, Mint, Token, TokenAccount, TransferChecked};
 
 use crate::constants::*;
-use crate::error::XeetError;
+use crate::error::XAIError;
 use crate::math;
 use crate::price;
 use crate::state::*;
@@ -33,7 +33,7 @@ pub fn handle_initialize(
 ) -> Result<()> {
     require!(
         open_fee_bps <= MAX_FEE_BPS && funding_bps_per_hour <= MAX_FUNDING_BPS,
-        XeetError::FeeTooHigh
+        XAIError::FeeTooHigh
     );
     let v = &mut ctx.accounts.vault;
     v.owner = ctx.accounts.owner.key();
@@ -100,7 +100,7 @@ pub struct Defund<'info> {
 pub fn handle_defund(ctx: Context<Defund>, amount: u64) -> Result<()> {
     let held = ctx.accounts.treasury.amount;
     let free = held.saturating_sub(ctx.accounts.vault.liabilities);
-    require!(amount <= free, XeetError::Undercollateralised);
+    require!(amount <= free, XAIError::Undercollateralised);
     pay(
         &ctx.accounts.token_program,
         &ctx.accounts.treasury,
@@ -138,7 +138,7 @@ pub fn handle_set_market(
 ) -> Result<()> {
     require!(
         (MIN_PAYOUT_MULT..=MAX_PAYOUT_MULT).contains(&payout_mult),
-        XeetError::BadPayoutMult
+        XAIError::BadPayoutMult
     );
     let m = &mut ctx.accounts.market;
     m.payout_mult = payout_mult;
@@ -171,11 +171,11 @@ pub fn handle_set_config(
         v.operator = o;
     }
     if let Some(f) = open_fee_bps {
-        require!(f <= MAX_FEE_BPS, XeetError::FeeTooHigh);
+        require!(f <= MAX_FEE_BPS, XAIError::FeeTooHigh);
         v.open_fee_bps = f;
     }
     if let Some(f) = funding_bps_per_hour {
-        require!(f <= MAX_FUNDING_BPS, XeetError::FeeTooHigh);
+        require!(f <= MAX_FUNDING_BPS, XAIError::FeeTooHigh);
         v.funding_bps_per_hour = f;
     }
     // Pausing stops NEW positions. It cannot touch open ones, which close and
@@ -230,14 +230,14 @@ pub fn handle_open(
     price_at: i64,
 ) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
-    require!(!ctx.accounts.vault.paused, XeetError::Paused);
-    require!(id == ctx.accounts.vault.next_id, XeetError::WrongId);
+    require!(!ctx.accounts.vault.paused, XAIError::Paused);
+    require!(id == ctx.accounts.vault.next_id, XAIError::WrongId);
 
     let market = &ctx.accounts.market;
-    require!(market.live, XeetError::MarketClosed);
-    require!(market.token == token, XeetError::WrongMarket);
-    require!(leverage >= 1 && leverage <= market.max_leverage, XeetError::BadLeverage);
-    require!(margin > 0 && margin <= market.max_margin, XeetError::MarginTooLarge);
+    require!(market.live, XAIError::MarketClosed);
+    require!(market.token == token, XAIError::WrongMarket);
+    require!(leverage >= 1 && leverage <= market.max_leverage, XAIError::BadLeverage);
+    require!(margin > 0 && margin <= market.max_margin, XAIError::MarginTooLarge);
 
     let vault_key = ctx.accounts.vault.key();
     price::verify(
@@ -257,20 +257,20 @@ pub fn handle_open(
         .saturating_mul(leverage as u128)
         .saturating_mul(ctx.accounts.vault.open_fee_bps as u128)
         / 10_000;
-    require!((fee as u64) < margin, XeetError::MarginTooLarge);
+    require!((fee as u64) < margin, XAIError::MarginTooLarge);
     let net = margin - fee as u64;
 
-    let notional = net.checked_mul(leverage as u64).ok_or(XeetError::Overflow)?;
+    let notional = net.checked_mul(leverage as u64).ok_or(XAIError::Overflow)?;
     require!(
         market.open_notional.saturating_add(notional) <= market.max_notional,
-        XeetError::MarketFull
+        XAIError::MarketFull
     );
 
     // Pre-funded or not opened: the vault must be able to pay this position's
     // best case the moment it exists.
     let promise = net
         .checked_mul(market.payout_mult.max(1) as u64)
-        .ok_or(XeetError::Overflow)?;
+        .ok_or(XAIError::Overflow)?;
 
     transfer_checked(
         CpiContext::new(
@@ -292,10 +292,10 @@ pub fn handle_open(
         .vault
         .liabilities
         .checked_add(promise)
-        .ok_or(XeetError::Overflow)?;
+        .ok_or(XAIError::Overflow)?;
     require!(
         ctx.accounts.treasury.amount >= liabilities,
-        XeetError::Undercollateralised
+        XAIError::Undercollateralised
     );
 
     ctx.accounts.vault.liabilities = liabilities;
@@ -348,7 +348,7 @@ pub fn handle_close(ctx: Context<Settle>, price_value: u128, price_at: i64) -> R
     require_keys_eq!(
         ctx.accounts.caller.key(),
         ctx.accounts.position.trader,
-        XeetError::BadSignature
+        XAIError::BadSignature
     );
     settle(ctx, price_value, price_at, false)
 }
@@ -373,7 +373,7 @@ fn settle(ctx: Context<Settle>, price_value: u128, price_at: i64, must_be_dead: 
     let pos = &ctx.accounts.position;
     let pnl = math::pnl(pos, price_value, ctx.accounts.vault.funding_bps_per_hour, now);
     let dead = math::liquidatable(pos, pnl);
-    require!(!must_be_dead || dead, XeetError::NotLiquidatable);
+    require!(!must_be_dead || dead, XAIError::NotLiquidatable);
     let owed = if dead { 0 } else { math::payout(pos, pnl) };
 
     let notional = math::notional(pos);
@@ -421,7 +421,7 @@ pub fn handle_close_stale(ctx: Context<CloseStale>) -> Result<()> {
     let now = Clock::get()?.unix_timestamp;
     let pos = &ctx.accounts.position;
     let since = ctx.accounts.market.last_price_at.max(pos.opened_at);
-    require!(now > since + STALE_EXIT, XeetError::NotStale);
+    require!(now > since + STALE_EXIT, XAIError::NotStale);
 
     let margin = pos.margin;
     let notional = math::notional(pos);

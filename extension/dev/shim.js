@@ -16,11 +16,11 @@
 
   const mem = { sync: {}, local: {} };
   try {
-    Object.assign(mem.sync, JSON.parse(localStorage.getItem("xeet.sync") || "{}"));
-    Object.assign(mem.local, JSON.parse(localStorage.getItem("xeet.local") || "{}"));
+    Object.assign(mem.sync, JSON.parse(localStorage.getItem("xai.sync") || "{}"));
+    Object.assign(mem.local, JSON.parse(localStorage.getItem("xai.local") || "{}"));
   } catch { /* first run */ }
   const persist = (area) => {
-    try { localStorage.setItem("xeet." + area, JSON.stringify(mem[area])); } catch { /* full */ }
+    try { localStorage.setItem("xai." + area, JSON.stringify(mem[area])); } catch { /* full */ }
   };
 
   function area(name) {
@@ -79,7 +79,7 @@
       // Chrome exposes this in a content script and clears it when the context
       // is invalidated. The harness needs it or code that reads it behaves
       // differently here than in the extension.
-      id: "xeet-harness",
+      id: "xai-harness",
       lastError: null,
       sendMessage(msg, cb) {
         if (!msgListeners.length) return void pending.push({ msg, cb });
@@ -88,12 +88,12 @@
       onMessage: { addListener: (fn) => { msgListeners.push(fn); flush(); } },
       // Firing this is how the upgrade path gets tested at all — the worker
       // does its one-time migrations here.
-      onInstalled: { addListener: (fn) => { (window.__XEET_ONINSTALLED ||= []).push(fn); } },
+      onInstalled: { addListener: (fn) => { (window.__XAI_ONINSTALLED ||= []).push(fn); } },
       // The harness needs these to exercise the build-mismatch check: without
       // getManifest the popup cannot know what it expects, and without reload
       // the fix button cannot be tested at all.
-      getManifest: () => ({ version: window.__XEET_MANIFEST_VERSION || "0.0.0" }),
-      reload: () => { window.__XEET_RELOADED = (window.__XEET_RELOADED || 0) + 1; },
+      getManifest: () => ({ version: window.__XAI_MANIFEST_VERSION || "0.0.0" }),
+      reload: () => { window.__XAI_RELOADED = (window.__XAI_RELOADED || 0) + 1; },
       getURL: (p) => new URL("../" + p, location.href).href,
     },
     storage: {
@@ -102,8 +102,8 @@
       onChanged: { addListener: (fn) => changeListeners.push(fn) },
     },
     tabs: {
-      query: (q) => { window.__XEET_TABQUERY = q; return Promise.resolve([{ id: 1 }, { id: 2 }]); },
-      reload: (id) => { (window.__XEET_RELOADED_TABS ||= []).push(id); return Promise.resolve(); },
+      query: (q) => { window.__XAI_TABQUERY = q; return Promise.resolve([{ id: 1 }, { id: 2 }]); },
+      reload: (id) => { (window.__XAI_RELOADED_TABS ||= []).push(id); return Promise.resolve(); },
       create: ({ url }) => { window.open(url, "_blank", "noopener"); return Promise.resolve({}); },
       sendMessage: () => Promise.reject(new Error("no tab")),
     },

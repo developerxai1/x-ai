@@ -23,7 +23,7 @@ import * as perps from "./perps.js";
 import * as vault from "./vault.js";
 import * as sv from "./svault.js";
 
-const { CHAINS, BY_DS, BY_GT, API, FEE, DEFAULTS, VAULT, SVAULT } = self.XEET_CFG;
+const { CHAINS, BY_DS, BY_GT, API, FEE, DEFAULTS, VAULT, SVAULT } = self.XAI_CFG;
 
 /* --------------------------------------------------------------- caching */
 /* A service worker is evicted after ~30s idle, so this cache is a burst cache

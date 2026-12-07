@@ -80,7 +80,7 @@
       ],
       "css": [
         "assets/loupe.css",
-        "assets/xeet.css"
+        "assets/xai.css"
       ],
       "run_at": "document_idle"
     }

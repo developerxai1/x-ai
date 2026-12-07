@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Script, console} from "forge-std/Script.sol";
-import {XeetVault} from "../src/XeetVault.sol";
+import {XAIVault} from "../src/XAIVault.sol";
 
 /* Deploying the vault to Robinhood Chain.
  *
@@ -20,10 +20,10 @@ contract Deploy is Script {
         address operator = vm.envAddress("OPERATOR");
 
         vm.startBroadcast();
-        XeetVault vault = new XeetVault(usdg, operator);
+        XAIVault vault = new XAIVault(usdg, operator);
         vm.stopBroadcast();
 
-        console.log("XeetVault:", address(vault));
+        console.log("XAIVault:", address(vault));
         console.log("USDG:     ", usdg);
         console.log("operator: ", operator);
         console.log("Next: approve USDG to the vault, call fund(), then setMarket() per coin.");

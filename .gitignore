@@ -21,3 +21,7 @@ vault/lib/
 
 # Internal pre-publish notes for the predeploy check.
 .predeploy-allow
+
+# Rebuild Foundry outputs from the current contract sources.
+vault/out/
+vault/cache/

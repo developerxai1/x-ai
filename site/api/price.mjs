@@ -21,7 +21,7 @@ import * as secp from "./_lib/secp256k1.js";
 import { keccak_256 } from "./_lib/sha3.js";
 import crypto from "node:crypto";
 
-const KEY = process.env.XEET_OPERATOR_KEY || "";
+const KEY = process.env.XAI_OPERATOR_KEY || "";
 const MIN_POOL_USD = 3000;
 
 const utf8 = (s) => new TextEncoder().encode(s);
@@ -42,7 +42,7 @@ export const marketId = (chain, address) => hex(keccak_256(utf8(`${chain}:${addr
 function domainSeparator(chainId, vault) {
   return keccak_256(cat(
     keccak_256(utf8("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)")),
-    keccak_256(utf8("XeetVault")),
+    keccak_256(utf8("XAIVault")),
     keccak_256(utf8("1")),
     num32(chainId),
     pad32(bytes(vault)),
@@ -139,7 +139,7 @@ function solanaKey() {
    a tag, the vault it is for, the coin, the price and when it was seen. */
 export function solanaMessage(vault, token, value, at) {
   const m = Buffer.alloc(13 + 32 + 32 + 16 + 8);
-  m.write("xeet-price-v1", 0, "latin1");
+  m.write("x-ai-price-v1", 0, "latin1");
   bs58Decode(vault).copy(m, 13);
   bs58Decode(token).copy(m, 45);
   let v = BigInt(value);
@@ -170,8 +170,8 @@ export default async function handler(req, res) {
   const url = new URL(req.url, "http://x");
   const chain = (url.searchParams.get("chain") || "solana").toLowerCase();
   const address = url.searchParams.get("address") || "";
-  const vault = url.searchParams.get("vault") || process.env.XEET_VAULT || "";
-  const chainId = Number(url.searchParams.get("chainId") || process.env.XEET_VAULT_CHAIN || 4663);
+  const vault = url.searchParams.get("vault") || process.env.XAI_VAULT || "";
+  const chainId = Number(url.searchParams.get("chainId") || process.env.XAI_VAULT_CHAIN || 4663);
   // Which venue is asking: an EVM vault verifies an EIP-712 signature itself,
   // a Solana one has the runtime verify an ed25519 one for it.
   const scheme = (url.searchParams.get("scheme") || (/^0x/.test(vault) ? "evm" : "solana"));
@@ -189,7 +189,7 @@ export default async function handler(req, res) {
        off unless the environment switches it on — a service that signs
        whatever it is handed is not an oracle, it is a faucet for anybody who
        can reach it. The deployed one never sets this. */
-    const forced = process.env.XEET_PRICE_OVERRIDE === "1"
+    const forced = process.env.XAI_PRICE_OVERRIDE === "1"
       ? url.searchParams.get("price")
       : null;
     const { price, pools, liquidity } = forced

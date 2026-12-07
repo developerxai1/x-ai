@@ -2,7 +2,7 @@
 
 ```bash
 ./local/run.sh                      # validator + price service + the whole setup
-node local/trade.mjs long 25 2      # $25 of margin, 2x, long $XEET
+node local/trade.mjs long 25 2      # $25 of margin, 2x, long the sample token
 node local/trade.mjs list
 node local/trade.mjs close 1
 ./local/run.sh stop
@@ -19,7 +19,7 @@ position may win is a number the house has actually set aside. On a $25
 position a 5x ceiling means $125 promised, and a vault holding $60 plus that
 $25 of margin has $85. The honest answer is a lower ceiling rather than a
 refused trade, so the multiple is set per market: with $60 behind it, this one
-pays up to **3x the margin** — your $25 back plus $50, which is $XEET
+pays up to **3x the margin** — your $25 back plus $50, which is the sample token
 doubling at 2x. Put more in and it rises.
 
 A position keeps the ceiling it was opened under; changing a market's cap
@@ -67,7 +67,7 @@ PRICE_AT=0.00003046 node local/trade.mjs list     # as if it ran 40%
 PRICE_AT=0.00001080 node local/trade.mjs close 1  # as if it halved: liquidated
 ```
 
-This only works because `run.sh` sets `XEET_PRICE_OVERRIDE=1`. The deployed
+This only works because `run.sh` sets `XAI_PRICE_OVERRIDE=1`. The deployed
 service never does — one that signs whatever it is handed is not an oracle,
 it is a faucet for anybody who can reach it.
 
@@ -100,18 +100,18 @@ lender is somebody else.
   gives it back.
 - Enough USDC behind each position to honour its ceiling — $50 of house money
   per $25 position at 3x.
-- The caps here are a laptop's. On the live $XEET pool, about $14K deep,
+- The caps here are a laptop's. On the sample token's pool (about $14K deep in the original example),
   **$25 a position** is also the honest mainnet cap: moving that pool ten
   percent costs around $340, and the book must never be able to pay more.
 
 ## Doing it from the panel on x.com
 
 1. `./local/run.sh` — the venue, as above. It also re-wires the extension.
-2. Load `~/Desktop/Xeet-1.11.0-preview` unpacked in `chrome://extensions`
+2. Load `~/Desktop/XAI-0.1.0-preview` unpacked in `chrome://extensions`
    (or press reload on it), open the popup, and create the **Solana trading
    account** under one-click trading. Copy its address.
 3. `node local/fund-panel.mjs <that address>` — 2 SOL for fees and $100.
-4. On x.com, hover a post with `$XEET` → **PERPS** → `$25` · `2x` → **LONG**.
+4. On x.com, hover a post containing the sample token's contract address → **PERPS** → `$25` · `2x` → **LONG**.
 
 The position opens on the local validator at the live price, shows up under
 the buttons with its live PnL, and **CLOSE** settles it. The face says

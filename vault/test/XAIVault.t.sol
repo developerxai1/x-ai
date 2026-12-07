@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {XeetVault} from "../src/XeetVault.sol";
+import {XAIVault} from "../src/XAIVault.sol";
 
 /* USDG as it really is: six decimals, returns a bool. */
 contract MockUSDG {
@@ -21,8 +21,8 @@ contract MockUSDG {
     }
 }
 
-contract XeetVaultTest is Test {
-    XeetVault vault;
+contract XAIVaultTest is Test {
+    XAIVault vault;
     MockUSDG usdg;
 
     uint256 opKey = 0xA11CE;
@@ -31,7 +31,7 @@ contract XeetVaultTest is Test {
     address alice = address(0xA11CE0);
     address bob = address(0xB0B);
 
-    bytes32 constant MKT = keccak256("solana:XEET");
+    bytes32 constant MKT = keccak256("solana:XAI");
     uint256 constant P1 = 1e18;           // $1, in 1e18
     uint128 constant USD = 1e6;           // one dollar of USDG
 
@@ -39,7 +39,7 @@ contract XeetVaultTest is Test {
         operator = vm.addr(opKey);
         usdg = new MockUSDG();
         vm.prank(house);
-        vault = new XeetVault(address(usdg), operator);
+        vault = new XAIVault(address(usdg), operator);
 
         // the house puts up capital
         usdg.mint(house, 10_000 * USD);
@@ -61,26 +61,26 @@ contract XeetVaultTest is Test {
     /* ------------------------------------------------------- the helper */
 
     function signed(uint256 price, uint256 key, bytes32 market, uint64 at)
-        internal view returns (XeetVault.Price memory p, bytes memory sig)
+        internal view returns (XAIVault.Price memory p, bytes memory sig)
     {
-        p = XeetVault.Price({market: market, value: price, at: at});
+        p = XAIVault.Price({market: market, value: price, at: at});
         bytes32 domain = keccak256(abi.encode(
             keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-            keccak256("XeetVault"), keccak256("1"), block.chainid, address(vault)));
+            keccak256("XAIVault"), keccak256("1"), block.chainid, address(vault)));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domain, keccak256(abi.encode(
             keccak256("Price(bytes32 market,uint256 value,uint64 at)"), market, price, at))));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, digest);
         sig = abi.encodePacked(r, s, v);
     }
 
-    function price(uint256 v) internal view returns (XeetVault.Price memory p, bytes memory s) {
+    function price(uint256 v) internal view returns (XAIVault.Price memory p, bytes memory s) {
         return signed(v, opKey, MKT, uint64(block.timestamp));
     }
 
     function openFor(address who, uint128 margin, uint32 lev, bool isLong, uint256 at)
         internal returns (uint256 id)
     {
-        (XeetVault.Price memory p, bytes memory s) = price(at);
+        (XAIVault.Price memory p, bytes memory s) = price(at);
         vm.prank(who);
         return vault.open(MKT, margin, lev, isLong, p, s);
     }
@@ -92,7 +92,7 @@ contract XeetVaultTest is Test {
         uint256 id = openFor(alice, 10 * USD, 2, true, P1);
 
         vm.warp(block.timestamp + 60);
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 11) / 10);   // +10%
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 11) / 10);   // +10%
         vm.prank(alice);
         vault.close(id, p, s);
 
@@ -105,7 +105,7 @@ contract XeetVaultTest is Test {
     function test_ShortProfitsWhenPriceFalls() public {
         uint256 before = usdg.balanceOf(alice);
         uint256 id = openFor(alice, 10 * USD, 2, false, P1);
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 9) / 10);    // -10%
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 9) / 10);    // -10%
         vm.prank(alice);
         vault.close(id, p, s);
         assertGt(usdg.balanceOf(alice), before, "a short should profit on the way down");
@@ -114,7 +114,7 @@ contract XeetVaultTest is Test {
     function test_LossIsTakenFromMargin() public {
         uint256 before = usdg.balanceOf(alice);
         uint256 id = openFor(alice, 10 * USD, 2, true, P1);
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 95) / 100);  // -5%
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 95) / 100);  // -5%
         vm.prank(alice);
         vault.close(id, p, s);
         assertLt(usdg.balanceOf(alice), before, "a losing long should come back with less");
@@ -125,7 +125,7 @@ contract XeetVaultTest is Test {
     function test_PayoutIsCappedAtFiveTimesMargin() public {
         uint256 before = usdg.balanceOf(alice);
         uint256 id = openFor(alice, 10 * USD, 5, true, P1);
-        (XeetVault.Price memory p, bytes memory s) = price(P1 * 100);         // 100x
+        (XAIVault.Price memory p, bytes memory s) = price(P1 * 100);         // 100x
         vm.prank(alice);
         vault.close(id, p, s);
         uint256 gained = usdg.balanceOf(alice) - before;
@@ -146,14 +146,14 @@ contract XeetVaultTest is Test {
         // otherwise the view eats the prank and the defund runs as the test.
         uint256 surplus = vault.free();
         vm.prank(house);
-        vm.expectRevert(XeetVault.Undercollateralised.selector);
+        vm.expectRevert(XAIVault.Undercollateralised.selector);
         vault.defund(surplus + 1);
 
         vm.prank(house);
         vault.defund(surplus);                           // exactly the surplus is allowed
 
         // and the position still pays in full
-        (XeetVault.Price memory p, bytes memory s) = price(P1 * 2);
+        (XAIVault.Price memory p, bytes memory s) = price(P1 * 2);
         vm.prank(alice);
         vault.close(1, p, s);
         assertGe(usdg.balanceOf(alice), 1_000 * USD + 100 * USD - 1 * USD, "the win is still payable");
@@ -163,9 +163,9 @@ contract XeetVaultTest is Test {
         uint256 surplus = vault.free();
         vm.prank(house);
         vault.defund(surplus);                           // strip the vault bare
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vm.prank(alice);
-        vm.expectRevert(XeetVault.Undercollateralised.selector);
+        vm.expectRevert(XAIVault.Undercollateralised.selector);
         vault.open(MKT, 25 * USD, 5, true, p, s);
     }
 
@@ -175,7 +175,7 @@ contract XeetVaultTest is Test {
         assertGe(usdg.balanceOf(address(vault)), vault.liabilities());
 
         vm.warp(block.timestamp + 3600);
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 12) / 10);
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 12) / 10);
         vm.prank(alice);
         vault.close(1, p, s);
         assertGe(usdg.balanceOf(address(vault)), vault.liabilities(), "still covered after a payout");
@@ -184,17 +184,17 @@ contract XeetVaultTest is Test {
     /* --------------------------------------------------------- the caps */
 
     function test_MarketCaps() public {
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vm.prank(alice);
-        vm.expectRevert(XeetVault.MarginTooLarge.selector);
+        vm.expectRevert(XAIVault.MarginTooLarge.selector);
         vault.open(MKT, 26 * USD, 2, true, p, s);
 
         vm.prank(alice);
-        vm.expectRevert(XeetVault.BadLeverage.selector);
+        vm.expectRevert(XAIVault.BadLeverage.selector);
         vault.open(MKT, 10 * USD, 6, true, p, s);
 
         vm.prank(alice);
-        vm.expectRevert(XeetVault.MarketClosed.selector);
+        vm.expectRevert(XAIVault.MarketClosed.selector);
         vault.open(keccak256("nope"), 10 * USD, 2, true, p, s);
     }
 
@@ -211,8 +211,8 @@ contract XeetVaultTest is Test {
         usdg.mint(last, 100 * USD);
         vm.startPrank(last);
         usdg.approve(address(vault), type(uint256).max);
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
-        vm.expectRevert(XeetVault.MarketFull.selector);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
+        vm.expectRevert(XAIVault.MarketFull.selector);
         vault.open(MKT, 25 * USD, 5, true, p, s);
         vm.stopPrank();
     }
@@ -223,7 +223,7 @@ contract XeetVaultTest is Test {
         uint256 id = openFor(alice, 10 * USD, 5, true, P1);
         uint256 lost = usdg.balanceOf(alice);
 
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 80) / 100);  // -20% at 5x
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 80) / 100);  // -20% at 5x
         vm.prank(bob);                                                        // a stranger
         vault.liquidate(id, p, s);
 
@@ -234,9 +234,9 @@ contract XeetVaultTest is Test {
 
     function test_HealthyPositionCannotBeLiquidated() public {
         uint256 id = openFor(alice, 10 * USD, 2, true, P1);
-        (XeetVault.Price memory p, bytes memory s) = price((P1 * 95) / 100);  // -5% at 2x
+        (XAIVault.Price memory p, bytes memory s) = price((P1 * 95) / 100);  // -5% at 2x
         vm.prank(bob);
-        vm.expectRevert(XeetVault.NotLiquidatable.selector);
+        vm.expectRevert(XAIVault.NotLiquidatable.selector);
         vault.liquidate(id, p, s);
     }
 
@@ -250,33 +250,33 @@ contract XeetVaultTest is Test {
     /* ---------------------------------------------------------- the price */
 
     function test_OnlyTheOperatorsPriceIsAccepted() public {
-        (XeetVault.Price memory p, bytes memory s) = signed(P1, 0xBEEF, MKT, uint64(block.timestamp));
+        (XAIVault.Price memory p, bytes memory s) = signed(P1, 0xBEEF, MKT, uint64(block.timestamp));
         vm.prank(alice);
-        vm.expectRevert(XeetVault.BadSignature.selector);
+        vm.expectRevert(XAIVault.BadSignature.selector);
         vault.open(MKT, 10 * USD, 2, true, p, s);
     }
 
     function test_StalePriceIsRefused() public {
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vm.warp(block.timestamp + 121);
         vm.prank(alice);
-        vm.expectRevert(XeetVault.StalePrice.selector);
+        vm.expectRevert(XAIVault.StalePrice.selector);
         vault.open(MKT, 10 * USD, 2, true, p, s);
     }
 
     function test_FuturePriceIsRefused() public {
-        (XeetVault.Price memory p, bytes memory s) =
+        (XAIVault.Price memory p, bytes memory s) =
             signed(P1, opKey, MKT, uint64(block.timestamp + 60));
         vm.prank(alice);
-        vm.expectRevert(XeetVault.StalePrice.selector);
+        vm.expectRevert(XAIVault.StalePrice.selector);
         vault.open(MKT, 10 * USD, 2, true, p, s);
     }
 
     function test_APriceForAnotherMarketIsRefused() public {
-        (XeetVault.Price memory p, bytes memory s) =
+        (XAIVault.Price memory p, bytes memory s) =
             signed(P1, opKey, keccak256("solana:OTHER"), uint64(block.timestamp));
         vm.prank(alice);
-        vm.expectRevert(XeetVault.WrongMarket.selector);
+        vm.expectRevert(XAIVault.WrongMarket.selector);
         vault.open(MKT, 10 * USD, 2, true, p, s);
     }
 
@@ -287,7 +287,7 @@ contract XeetVaultTest is Test {
         uint256 after_ = usdg.balanceOf(alice);
 
         vm.prank(alice);
-        vm.expectRevert(XeetVault.NotStale.selector);
+        vm.expectRevert(XAIVault.NotStale.selector);
         vault.closeStale(id);
 
         vm.warp(block.timestamp + 1 hours + 1);
@@ -302,11 +302,11 @@ contract XeetVaultTest is Test {
     function test_AFreshPriceKeepsTheMarketAlive() public {
         uint256 id = openFor(alice, 10 * USD, 3, true, P1);
         vm.warp(block.timestamp + 59 minutes);
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vault.poke(p, s);
         vm.warp(block.timestamp + 30 minutes);
         vm.prank(alice);
-        vm.expectRevert(XeetVault.NotStale.selector);
+        vm.expectRevert(XAIVault.NotStale.selector);
         vault.closeStale(id);
     }
 
@@ -327,9 +327,9 @@ contract XeetVaultTest is Test {
         vm.prank(house);
         vault.setPaused(true);
 
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vm.prank(bob);
-        vm.expectRevert(XeetVault.IsPaused.selector);
+        vm.expectRevert(XAIVault.IsPaused.selector);
         vault.open(MKT, 10 * USD, 2, true, p, s);
 
         vm.prank(alice);
@@ -338,17 +338,17 @@ contract XeetVaultTest is Test {
 
     function test_OnlyTheTraderClosesTheirOwnPosition() public {
         uint256 id = openFor(alice, 10 * USD, 2, true, P1);
-        (XeetVault.Price memory p, bytes memory s) = price(P1);
+        (XAIVault.Price memory p, bytes memory s) = price(P1);
         vm.prank(bob);
-        vm.expectRevert(XeetVault.NotTrader.selector);
+        vm.expectRevert(XAIVault.NotTrader.selector);
         vault.close(id, p, s);
     }
 
     function test_FeesHaveACeiling() public {
         vm.startPrank(house);
-        vm.expectRevert(XeetVault.FeeTooHigh.selector);
+        vm.expectRevert(XAIVault.FeeTooHigh.selector);
         vault.setFees(101, 1);
-        vm.expectRevert(XeetVault.FeeTooHigh.selector);
+        vm.expectRevert(XAIVault.FeeTooHigh.selector);
         vault.setFees(10, 11);
         vault.setFees(100, 10);                     // the ceiling itself is allowed
         vm.stopPrank();
@@ -356,11 +356,11 @@ contract XeetVaultTest is Test {
 
     function test_OnlyOwnerRuns() public {
         vm.startPrank(alice);
-        vm.expectRevert(XeetVault.NotOwner.selector);
+        vm.expectRevert(XAIVault.NotOwner.selector);
         vault.defund(1);
-        vm.expectRevert(XeetVault.NotOwner.selector);
+        vm.expectRevert(XAIVault.NotOwner.selector);
         vault.setMarket(MKT, 1, 1, 1, true);
-        vm.expectRevert(XeetVault.NotOwner.selector);
+        vm.expectRevert(XAIVault.NotOwner.selector);
         vault.setOperator(alice);
         vm.stopPrank();
     }
@@ -375,7 +375,7 @@ contract XeetVaultTest is Test {
 
         vm.warp(block.timestamp + 7 hours);
         uint256 exit = (P1 * move) / 100;
-        (XeetVault.Price memory p, bytes memory s) = price(exit);
+        (XAIVault.Price memory p, bytes memory s) = price(exit);
         (, , bool dead) = vault.valueOf(id, exit);
         if (dead) vault.liquidate(id, p, s);
         else { vm.prank(alice); vault.close(id, p, s); }

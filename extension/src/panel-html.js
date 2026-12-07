@@ -9,7 +9,7 @@
  * with textContent by panel.js — a token "name" arrives from a third-party
  * index and is treated as hostile. */
 
-window.XEET_PANEL_HTML = `
+window.XAI_PANEL_HTML = `
 <div class="scene"><div class="loupe safe">
   <div class="face front">
     <div class="pincorner" data-el="pincorner" hidden></div>
@@ -54,10 +54,10 @@ window.XEET_PANEL_HTML = `
       </div>
       <div class="chart" data-el="chartbox"><span class="readout" data-el="readout" hidden></span><svg viewBox="0 0 360 44" preserveAspectRatio="none" data-el="chartsvg">
         <defs>
-          <linearGradient id="xeetg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F2F4F3" stop-opacity=".26"/><stop offset="1" stop-color="#F2F4F3" stop-opacity="0"/></linearGradient>
-          <linearGradient id="xeetgr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8A9199" stop-opacity=".30"/><stop offset="1" stop-color="#F2F4F3" stop-opacity="0"/></linearGradient>
+          <linearGradient id="xaig" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F2F4F3" stop-opacity=".26"/><stop offset="1" stop-color="#F2F4F3" stop-opacity="0"/></linearGradient>
+          <linearGradient id="xaigr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8A9199" stop-opacity=".30"/><stop offset="1" stop-color="#F2F4F3" stop-opacity="0"/></linearGradient>
         </defs>
-        <path data-el="area" fill="url(#xeetg)"></path><path data-el="line" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity=".9"></path><circle data-el="dot" r="2.6" fill="#FFFFFF"></circle>
+        <path data-el="area" fill="url(#xaig)"></path><path data-el="line" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity=".9"></path><circle data-el="dot" r="2.6" fill="#FFFFFF"></circle>
         <line data-el="xrule" class="xrule" x1="0" y1="0" x2="0" y2="44" hidden></line>
         <circle data-el="xdot" class="xdot" r="2.8" hidden></circle>
       </svg></div>
@@ -82,7 +82,7 @@ window.XEET_PANEL_HTML = `
         <button class="fwin" data-el="fwin" type="button" title="Change the window"></button>
       </div>
     </div>
-    <div class="xeettip" data-el="tipbox" hidden></div>
+    <div class="xaitip" data-el="tipbox" hidden></div>
     <div class="deck">
       <div class="swapzone" data-el="swapzone">
         <!-- THE SPLIT. Direction is the button, not a mode you set: hover the

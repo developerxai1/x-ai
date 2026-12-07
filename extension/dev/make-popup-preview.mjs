@@ -17,7 +17,7 @@ const out = src
   .replace(/(href|src)="\.\.\//g, '$1="../')          // ../assets → still ../assets from dev/
   .replace(/href="popup\.css"/, 'href="../popup/popup.css"')
   .replace(/<script src="popup\.js"><\/script>/,
-    `<script>window.__XEET_MANIFEST_VERSION = ${JSON.stringify(version)};</script>\n`
+    `<script>window.__XAI_MANIFEST_VERSION = ${JSON.stringify(version)};</script>\n`
     + '<script src="shim.js"></script>\n<script type="module" src="../src/background.js"></script>\n<script src="../popup/popup.js"></script>')
   .replace(/<title>[^<]*<\/title>/, "<title>X AI — popup harness</title>");
 

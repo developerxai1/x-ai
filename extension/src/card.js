@@ -16,7 +16,7 @@
  *
  * A plain script, not a module: it is injected alongside the panel as a
  * content script, and content scripts are not modules. What it offers is
- * hung on window.XEET_CARD at the bottom, the way chains.js and marks.js do.
+ * hung on window.XAI_CARD at the bottom, the way chains.js and marks.js do.
  */
 (() => {
 
@@ -271,7 +271,7 @@ async function deliver(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename || "xeet-trade.png";
+  a.download = filename || "xai-trade.png";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -279,5 +279,5 @@ async function deliver(blob, filename) {
   return "saved";
 }
 
-  window.XEET_CARD = { drawCard, deliver, multipleFrom };
+  window.XAI_CARD = { drawCard, deliver, multipleFrom };
 })();

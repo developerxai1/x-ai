@@ -120,5 +120,5 @@
     return a.length <= h + t + 1 ? a : a.slice(0, h) + "…" + a.slice(-t);
   }
 
-  g.XEET_FMT = { usdShort, countShort, price, pct, qty, age, shortAddr, num, DASH };
+  g.XAI_FMT = { usdShort, countShort, price, pct, qty, age, shortAddr, num, DASH };
 })(typeof self !== "undefined" ? self : window);
