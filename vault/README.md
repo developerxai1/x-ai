@@ -1,4 +1,4 @@
-# The Xeet vault, for EVM chains
+# The X AI vault, for EVM chains
 
 The Solidity version of the leverage vault — the same venue as `vault-sol/`,
 for coins on EVM chains (Robinhood Chain first, settling in USDG).
