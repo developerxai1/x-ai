@@ -42,6 +42,6 @@ Normal swaps request signing from a connected wallet. Optional one-click trading
 - Extension ZIPs: `build.sh` produces `dist/x-ai-extension.zip` and `dist/x-ai-store.zip` in a Bash environment with its listed command dependencies available.
 
 ## Origin and attribution
-Starting at commit `1e2b1406012fcfd5f261de307599320da31608da`. This repository starts with fresh X AI history; source attribution and existing third-party notices are retained. See [UPSTREAM.md](UPSTREAM.md) for source provenance and licensing information.
+This repository starts with fresh X AI history; source attribution and existing third-party notices are retained. See [UPSTREAM.md](UPSTREAM.md) for source provenance and licensing information.
 
 X AI is independent and is not affiliated with X Corp. or xAI.
